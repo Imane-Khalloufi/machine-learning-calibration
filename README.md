@@ -31,4 +31,4 @@ python etape1_apprendre_par_essais.py
 
 ## Suite
 
-Un premier réseau de neurones codé avec NumPy, en cours.
+En cours : un premier réseau de neurones codé avec NumPy, puis le même problème avec scikit-learn et PyTorch. Le but est ensuite de calibrer un réseau de 16 antennes, sur des données simulées.
