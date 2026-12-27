@@ -1,8 +1,22 @@
-# Machine learning en NumPy : corriger la dérive de phase d'une antenne
+# Retrouver l'erreur de phase d'une antenne : physique ou réseau de neurones ?
 
-Quand les composants d'un réseau d'antennes chauffent, la phase de chaque voie se décale. J'ai voulu savoir si un modèle appris aide vraiment à retrouver ce décalage, ou si une méthode classique suffit.
+Dans un réseau d'antennes, la phase de chaque voie se décale quand les composants chauffent ou ne sont pas parfaits. J'ai voulu savoir quand un réseau de neurones aide vraiment à retrouver ce décalage, et quand un calcul classique suffit.
 
-J'apprends le machine learning avec ce projet personnel, en suivant un guide pas à pas. Je code moi-même les calculs avec NumPy (prédiction, coût, gradient, rétropropagation) pour comprendre ce que fait chaque ligne, puis je refais le même réseau avec scikit-learn et PyTorch. **Les mesures sont simulées** : la vraie dérive n'a pas encore été mesurée.
+**Ce que j'ai fait**
+- J'ai codé avec NumPy une régression, une descente de gradient, puis un réseau de neurones avec sa rétropropagation, sans bibliothèque de machine learning.
+- J'ai refait le même réseau avec scikit-learn et PyTorch.
+- J'ai comparé ces modèles à la formule physique, avec un matériel parfait puis avec des défauts.
+
+**Ce que j'ai trouvé**
+- Matériel parfait : la formule gagne, sans aucun exemple.
+- Petits défauts : la formule fait aussi bien ou mieux, si on règle deux valeurs sur 50 mesures.
+- Défaut que la formule ne prévoit pas : quand le détecteur sature fort, c'est le réseau de neurones qui se trompe le moins.
+
+![Erreur des trois méthodes selon les défauts du matériel](figure_etape5c.png)
+
+C'est un projet personnel, fait pour apprendre le machine learning en suivant un guide pas à pas. **Toutes les mesures sont simulées.**
+
+## Les programmes
 
 | Programme | Ce qu'il fait | Résultat |
 |---|---|---|
@@ -10,13 +24,14 @@ J'apprends le machine learning avec ce projet personnel, en suivant un guide pas
 | `etape2_regression_lineaire.py` | Régression linéaire, par la formule directe puis par descente de gradient | Les deux méthodes donnent la même droite |
 | `etape3_bien_evaluer.py` | Choisit le degré d'un polynôme avec des données de validation, puis le vérifie sur un test | Degré 4, erreur de 2,0° sur le test |
 | `etape4a_retropropagation.py` | Calcule les dérivées d'un réseau de 2 neurones | Identiques aux différences finies |
-| `etape4b_reseau_numpy.py` | Réseau de 16 neurones, sans bibliothèque de machine learning | 1,88° sur le test |
+| `etape4b_reseau_numpy.py` | Réseau de 16 neurones avec NumPy | 1,88° sur le test |
 | `etape5a_scikit_learn.py`, `etape5b_pytorch.py` | Le même réseau avec les deux bibliothèques | 4,27° et 2,00° |
-| `comparaison.py` | Compare les trois réseaux à une formule sans apprentissage | La formule gagne : 1,17° |
+| `comparaison.py` | Compare les trois réseaux à la formule, matériel parfait | La formule gagne : 1,17° |
+| `etape5c_materiel_imparfait.py` | Ajoute des défauts au matériel et compare trois méthodes | Le réseau gagne quand le détecteur sature fort |
 
-## Deux antennes : réseau de neurones ou formule ?
+## Deux antennes, matériel parfait
 
-La seconde antenne a une erreur de phase inconnue, entre -150° et 150°. Un détecteur mesure deux puissances, et il faut retrouver la phase. Les 500 mesures de test sont les mêmes pour tout le monde.
+La seconde antenne a une erreur de phase inconnue, entre -150° et 150°. Un détecteur mesure deux puissances, et il faut retrouver la phase. Les 500 mesures de test sont les mêmes pour toutes les méthodes.
 
 | Méthode | Erreur | Exemples pour apprendre |
 |---|---|---|
@@ -28,14 +43,26 @@ La seconde antenne a une erreur de phase inconnue, entre -150° et 150°. Un dé
 
 ![Erreur des trois réseaux et de la formule](figure_comparaison.png)
 
-- Les trois réseaux ont la même taille (65 paramètres). Celui de scikit-learn s'arrête seul après 53 époques, les deux autres vont jusqu'à 200. C'est ce qui explique l'essentiel de son écart.
-- La régression linéaire échoue parce que la puissance dépend du cosinus et du sinus de la phase.
+Les trois réseaux ont la même taille (65 paramètres). Celui de scikit-learn s'arrête seul après 53 époques, les deux autres vont jusqu'à 200 : c'est ce qui explique l'essentiel de son écart.
 
-### Pourquoi l'IA n'est pas nécessaire ici
+Ici, la physique donne déjà la réponse : `P1 = (1 + cos φ) / 2` et `P2 = (1 - sin φ) / 2`, donc `φ = atan2(1 - 2 P2, 2 P1 - 1)`. Le réseau réapprend une formule connue, et il reste moins précis.
 
-La physique donne déjà la réponse : `P1 = (1 + cos φ) / 2` et `P2 = (1 - sin φ) / 2`, donc `φ = atan2(1 - 2 P2, 2 P1 - 1)`. Le réseau passe 2000 exemples à réapprendre une formule connue, et il reste moins précis. Avec 20 exemples seulement, son erreur monte à 8,7°.
+## Et si le matériel n'est pas parfait ?
 
-Un modèle appris devient intéressant quand la formule n'est pas connue, ou quand chaque mesure coûte cher. Ce que je retiens : toujours comparer un réseau de neurones à la méthode la plus simple avant de l'utiliser.
+La formule suppose deux antennes identiques, un déphaseur exact et un détecteur linéaire. J'ai enlevé ces hypothèses petit à petit.
+
+| Matériel | Formule | Formule ajustée sur 50 mesures | Réseau réentraîné |
+|---|---|---|---|
+| Parfait | 1,17° | **1,16°** | 1,88° |
+| Antenne 2 à 70 % d'amplitude, déphaseur à 80° au lieu de 90° | 21,10° | **1,65°** | 2,23° |
+| En plus, le détecteur sature | 52,67° | **2,62°** | 2,70° |
+| Mêmes défauts, mais le détecteur sature fort | 98,12° | 6,70° | **3,72°** |
+
+- La formule seule devient vite inutilisable.
+- Ajuster deux réglages, l'amplitude et l'angle du déphaseur, suffit tant que la physique du modèle est la bonne. Il ne faut que 50 mesures, contre 2500 pour le réseau.
+- Quand le détecteur sature fort, ces deux réglages ne suffisent plus. Le réseau s'adapte sans qu'on lui décrive le défaut.
+
+Ce que je retiens : commencer par la méthode la plus simple, et utiliser un réseau de neurones quand on ne sait pas décrire le défaut et qu'on a assez de mesures.
 
 ## Étape 2 : l'effet du pas
 
@@ -52,12 +79,12 @@ Plus le degré monte, plus l'erreur baisse sur les 15 mesures d'entraînement. M
 ## Lancer les programmes
 
 ```bash
-pip install numpy matplotlib scikit-learn torch
-python comparaison.py
+pip install numpy scipy matplotlib scikit-learn torch
+python etape5c_materiel_imparfait.py
 ```
 
 Les étapes 1 à 4 n'ont besoin que de NumPy et Matplotlib. `comparaison.py` prend environ une minute.
 
 ## Suite
 
-Reprendre la question avec 16 antennes, en commençant par une méthode sans IA, toujours sur des mesures simulées.
+Ajouter la saturation aux réglages de la formule, puis vérifier ces résultats sur de vraies mesures.
