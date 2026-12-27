@@ -59,7 +59,7 @@ La formule suppose deux antennes identiques, un déphaseur exact et un détecteu
 | Mêmes défauts, mais le détecteur sature fort | 98,12° | 6,70° | **3,72°** |
 
 - La formule seule devient vite inutilisable.
-- Ajuster deux réglages, l'amplitude et l'angle du déphaseur, suffit tant que la physique du modèle est la bonne. Il ne faut que 50 mesures, contre 2500 pour le réseau.
+- Ajuster deux réglages, l'amplitude et l'angle du déphaseur, suffit tant que la physique du modèle est la bonne. 50 mesures suffisent pour la formule, environ 200 pour le réseau.
 - Quand le détecteur sature fort, ces deux réglages ne suffisent plus. Le réseau s'adapte sans qu'on lui décrive le défaut.
 
 Ce que je retiens : commencer par la méthode la plus simple, et utiliser un réseau de neurones quand on ne sait pas décrire le défaut et qu'on a assez de mesures.
