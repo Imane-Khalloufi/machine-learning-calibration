@@ -14,7 +14,9 @@ Dans un réseau d'antennes, la phase de chaque voie se décale quand les composa
 
 ![Erreur des trois méthodes selon les défauts du matériel](figure_etape5c.png)
 
-C'est un projet personnel, fait pour apprendre le machine learning en suivant un guide pas à pas. **Toutes les mesures sont simulées.**
+**Deuxième partie, sur de vraies mesures :** [mesurer le cœur de quelqu'un sans le toucher](rythme_cardiaque), à partir d'un radar et de 110 personnes.
+
+C'est un projet personnel, fait pour apprendre le machine learning en suivant un guide pas à pas. **Sur cette page, toutes les mesures sont simulées.**
 
 ## Les programmes
 
